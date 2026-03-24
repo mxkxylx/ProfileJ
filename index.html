@@ -1,0 +1,914 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Makayla // JARVIS Profile Interface</title>
+  <style>
+    :root{
+      --bg:#050816;
+      --bg2:#091229;
+      --panel:rgba(8,18,38,.72);
+      --line:rgba(85,180,255,.28);
+      --glow:#5ec8ff;
+      --glow-soft:rgba(94,200,255,.18);
+      --text:#dff6ff;
+      --muted:#87aac4;
+      --accent:#74d8ff;
+      --accent2:#9b7cff;
+      --danger:#ff6b88;
+      --success:#6fffb0;
+      --radius:20px;
+      --shadow:0 0 0 1px rgba(94,200,255,.15), 0 0 30px rgba(94,200,255,.10), inset 0 0 25px rgba(255,255,255,.02);
+    }
+
+    *{
+      box-sizing:border-box;
+      margin:0;
+      padding:0;
+    }
+
+    html,body{
+      width:100%;
+      height:100%;
+      overflow:hidden;
+      font-family:Arial, Helvetica, sans-serif;
+      background:
+        radial-gradient(circle at top left, rgba(88,158,255,.12), transparent 26%),
+        radial-gradient(circle at top right, rgba(155,124,255,.10), transparent 22%),
+        radial-gradient(circle at bottom, rgba(0,255,213,.06), transparent 18%),
+        linear-gradient(180deg, #030611 0%, #071121 48%, #040813 100%);
+      color:var(--text);
+    }
+
+    body::before{
+      content:"";
+      position:fixed;
+      inset:0;
+      background:
+        linear-gradient(rgba(255,255,255,.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,.03) 1px, transparent 1px);
+      background-size:40px 40px;
+      opacity:.08;
+      pointer-events:none;
+    }
+
+    body::after{
+      content:"";
+      position:fixed;
+      inset:0;
+      background:linear-gradient(to bottom, transparent 0%, rgba(94,200,255,.03) 48%, transparent 50%, transparent 100%);
+      animation:scan 6s linear infinite;
+      pointer-events:none;
+      opacity:.6;
+    }
+
+    @keyframes scan{
+      0%{ transform:translateY(-100%); }
+      100%{ transform:translateY(100%); }
+    }
+
+    .app{
+      width:100%;
+      height:100%;
+      padding:18px;
+      display:grid;
+      grid-template-columns: 290px 1fr 330px;
+      grid-template-rows: 86px 1fr 180px;
+      gap:16px;
+    }
+
+    .panel{
+      position:relative;
+      background:var(--panel);
+      border:1px solid var(--line);
+      border-radius:var(--radius);
+      box-shadow:var(--shadow);
+      backdrop-filter: blur(10px);
+      overflow:hidden;
+    }
+
+    .panel::before{
+      content:"";
+      position:absolute;
+      inset:0;
+      background:linear-gradient(135deg, rgba(255,255,255,.03), transparent 28%, transparent 70%, rgba(94,200,255,.04));
+      pointer-events:none;
+    }
+
+    .panel-title{
+      font-size:.8rem;
+      letter-spacing:2px;
+      color:var(--accent);
+      text-transform:uppercase;
+      margin-bottom:12px;
+    }
+
+    .topbar{
+      grid-column:1 / 4;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      padding:16px 20px;
+    }
+
+    .brand{
+      display:flex;
+      align-items:center;
+      gap:14px;
+    }
+
+    .arc{
+      width:52px;
+      height:52px;
+      border-radius:50%;
+      border:2px solid rgba(94,200,255,.35);
+      position:relative;
+      box-shadow:0 0 20px rgba(94,200,255,.22), inset 0 0 18px rgba(94,200,255,.18);
+    }
+
+    .arc::before,
+    .arc::after{
+      content:"";
+      position:absolute;
+      border-radius:50%;
+      inset:6px;
+      border:2px dashed rgba(116,216,255,.28);
+      animation:spin 12s linear infinite;
+    }
+
+    .arc::after{
+      inset:14px;
+      border-style:solid;
+      border-color:rgba(155,124,255,.45);
+      animation-direction:reverse;
+      animation-duration:7s;
+    }
+
+    @keyframes spin{
+      to{ transform:rotate(360deg); }
+    }
+
+    .brand-text h1{
+      font-size:1.1rem;
+      letter-spacing:3px;
+      font-weight:700;
+    }
+
+    .brand-text p{
+      color:var(--muted);
+      font-size:.8rem;
+      letter-spacing:1px;
+      margin-top:4px;
+    }
+
+    .top-right{
+      display:flex;
+      gap:12px;
+      align-items:center;
+    }
+
+    .pill{
+      border:1px solid var(--line);
+      background:rgba(255,255,255,.03);
+      color:var(--text);
+      padding:10px 14px;
+      border-radius:999px;
+      font-size:.8rem;
+      letter-spacing:1px;
+    }
+
+    .time-box{
+      min-width:170px;
+      text-align:right;
+    }
+
+    .time-box .time{
+      font-size:1.7rem;
+      font-weight:700;
+      color:var(--accent);
+      text-shadow:0 0 16px rgba(94,200,255,.25);
+    }
+
+    .time-box .date{
+      color:var(--muted);
+      font-size:.85rem;
+      margin-top:4px;
+    }
+
+    .left{
+      grid-column:1;
+      grid-row:2;
+      padding:18px;
+      display:flex;
+      flex-direction:column;
+      gap:16px;
+    }
+
+    .center{
+      grid-column:2;
+      grid-row:2;
+      padding:16px;
+      display:grid;
+      grid-template-columns: 1.2fr .85fr;
+      gap:16px;
+    }
+
+    .right{
+      grid-column:3;
+      grid-row:2;
+      padding:18px;
+      display:flex;
+      flex-direction:column;
+      gap:16px;
+    }
+
+    .bottom{
+      grid-column:1 / 4;
+      grid-row:3;
+      padding:16px;
+      display:grid;
+      grid-template-columns: 1.2fr .9fr .9fr 1.2fr;
+      gap:16px;
+    }
+
+    .mini-panel{
+      padding:16px;
+      height:100%;
+    }
+
+    .stats-grid{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:12px;
+    }
+
+    .stat{
+      padding:14px;
+      border:1px solid rgba(116,216,255,.16);
+      border-radius:16px;
+      background:rgba(255,255,255,.02);
+    }
+
+    .stat-label{
+      color:var(--muted);
+      font-size:.75rem;
+      letter-spacing:1px;
+      text-transform:uppercase;
+    }
+
+    .stat-value{
+      margin-top:8px;
+      font-size:1.1rem;
+      font-weight:700;
+      color:var(--accent);
+    }
+
+    .about-text{
+      color:#d7eaf7;
+      line-height:1.7;
+      font-size:.95rem;
+    }
+
+    .tag-row{
+      display:flex;
+      flex-wrap:wrap;
+      gap:8px;
+      margin-top:14px;
+    }
+
+    .tag{
+      font-size:.75rem;
+      padding:7px 10px;
+      border-radius:999px;
+      border:1px solid rgba(155,124,255,.25);
+      background:rgba(155,124,255,.08);
+      color:#ddd7ff;
+    }
+
+    .main-stage{
+      position:relative;
+      border-radius:24px;
+      border:1px solid rgba(94,200,255,.18);
+      overflow:hidden;
+      min-height:100%;
+      background:
+        radial-gradient(circle at center, rgba(94,200,255,.14), transparent 38%),
+        linear-gradient(180deg, rgba(255,255,255,.02), rgba(255,255,255,.01));
+      box-shadow: inset 0 0 30px rgba(94,200,255,.08);
+    }
+
+    .main-stage::before{
+      content:"";
+      position:absolute;
+      inset:18px;
+      border:1px solid rgba(94,200,255,.18);
+      border-radius:20px;
+      pointer-events:none;
+    }
+
+    .main-stage::after{
+      content:"";
+      position:absolute;
+      inset:0;
+      background:
+        linear-gradient(transparent 0 49.5%, rgba(94,200,255,.06) 50%, transparent 50.5%),
+        linear-gradient(90deg, transparent 0 49.5%, rgba(94,200,255,.06) 50%, transparent 50.5%);
+      pointer-events:none;
+    }
+
+    .stage-header{
+      position:absolute;
+      top:18px;
+      left:22px;
+      z-index:2;
+    }
+
+    .stage-header h2{
+      font-size:2rem;
+      letter-spacing:3px;
+      text-transform:uppercase;
+      text-shadow:0 0 16px rgba(94,200,255,.18);
+    }
+
+    .stage-header p{
+      margin-top:6px;
+      color:var(--muted);
+      letter-spacing:1px;
+    }
+
+    .ring{
+      position:absolute;
+      top:50%;
+      left:50%;
+      width:430px;
+      height:430px;
+      transform:translate(-50%,-50%);
+      border-radius:50%;
+      border:2px solid rgba(94,200,255,.18);
+      box-shadow:0 0 30px rgba(94,200,255,.10), inset 0 0 26px rgba(94,200,255,.08);
+      animation:spin 18s linear infinite;
+    }
+
+    .ring::before,
+    .ring::after{
+      content:"";
+      position:absolute;
+      inset:24px;
+      border-radius:50%;
+      border:1px dashed rgba(94,200,255,.22);
+    }
+
+    .ring::after{
+      inset:62px;
+      border-style:solid;
+      border-color:rgba(155,124,255,.26);
+      animation:spin 10s linear infinite reverse;
+    }
+
+    .main-photo-wrap{
+      position:absolute;
+      inset:0;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      z-index:1;
+    }
+
+    .main-photo{
+      width:320px;
+      height:420px;
+      object-fit:cover;
+      border-radius:22px;
+      border:1px solid rgba(94,200,255,.3);
+      box-shadow:
+        0 0 0 6px rgba(94,200,255,.05),
+        0 0 40px rgba(94,200,255,.16);
+      background:#091120;
+    }
+
+    .corner-label{
+      position:absolute;
+      font-size:.72rem;
+      letter-spacing:2px;
+      color:var(--accent);
+      opacity:.82;
+      text-transform:uppercase;
+    }
+
+    .tl{ top:18px; right:22px; }
+    .tr{ bottom:18px; right:22px; }
+    .bl{ bottom:18px; left:22px; }
+
+    .side-card{
+      padding:16px;
+      flex:1;
+    }
+
+    .photo-grid{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:12px;
+    }
+
+    .thumb{
+      position:relative;
+      border-radius:16px;
+      overflow:hidden;
+      border:1px solid rgba(94,200,255,.16);
+      cursor:pointer;
+      background:#08111f;
+      min-height:112px;
+      transition:transform .2s ease, box-shadow .2s ease, border-color .2s ease;
+    }
+
+    .thumb:hover{
+      transform:translateY(-2px);
+      border-color:rgba(94,200,255,.36);
+      box-shadow:0 0 18px rgba(94,200,255,.14);
+    }
+
+    .thumb img{
+      width:100%;
+      height:100%;
+      object-fit:cover;
+      display:block;
+    }
+
+    .thumb span{
+      position:absolute;
+      left:10px;
+      bottom:8px;
+      font-size:.7rem;
+      letter-spacing:1px;
+      background:rgba(5,8,22,.7);
+      border:1px solid rgba(94,200,255,.16);
+      padding:5px 8px;
+      border-radius:999px;
+    }
+
+    .bars{
+      display:flex;
+      flex-direction:column;
+      gap:10px;
+      margin-top:12px;
+    }
+
+    .bar{
+      display:flex;
+      flex-direction:column;
+      gap:6px;
+    }
+
+    .bar-top{
+      display:flex;
+      justify-content:space-between;
+      font-size:.78rem;
+      color:var(--muted);
+    }
+
+    .bar-line{
+      width:100%;
+      height:9px;
+      border-radius:999px;
+      background:rgba(255,255,255,.06);
+      overflow:hidden;
+      border:1px solid rgba(94,200,255,.08);
+    }
+
+    .bar-line i{
+      display:block;
+      height:100%;
+      border-radius:999px;
+      background:linear-gradient(90deg, var(--accent), var(--accent2));
+      box-shadow:0 0 20px rgba(94,200,255,.22);
+    }
+
+    .quote{
+      font-size:1rem;
+      line-height:1.8;
+      color:#def5ff;
+    }
+
+    .quote-mark{
+      color:var(--accent);
+      font-size:2rem;
+      line-height:1;
+      margin-bottom:8px;
+      display:block;
+    }
+
+    .status-list{
+      display:flex;
+      flex-direction:column;
+      gap:10px;
+      margin-top:10px;
+    }
+
+    .status-item{
+      display:flex;
+      justify-content:space-between;
+      gap:10px;
+      border:1px solid rgba(94,200,255,.10);
+      background:rgba(255,255,255,.02);
+      padding:10px 12px;
+      border-radius:14px;
+      font-size:.82rem;
+    }
+
+    .status-dot{
+      width:10px;
+      height:10px;
+      border-radius:50%;
+      display:inline-block;
+      margin-right:8px;
+      box-shadow:0 0 12px currentColor;
+    }
+
+    .green{ color:var(--success); }
+    .pink{ color:var(--danger); }
+    .blue{ color:var(--accent); }
+
+    .ticker{
+      white-space:nowrap;
+      overflow:hidden;
+      position:relative;
+      height:26px;
+      margin-top:8px;
+      color:var(--accent);
+    }
+
+    .ticker span{
+      position:absolute;
+      white-space:nowrap;
+      will-change:transform;
+      animation:ticker 18s linear infinite;
+    }
+
+    @keyframes ticker{
+      0%{ transform:translateX(100%); }
+      100%{ transform:translateX(-100%); }
+    }
+
+    .footer-box{
+      display:flex;
+      flex-direction:column;
+      justify-content:space-between;
+    }
+
+    .footer-big{
+      font-size:1.35rem;
+      color:var(--accent);
+      font-weight:700;
+      letter-spacing:2px;
+    }
+
+    .small{
+      color:var(--muted);
+      font-size:.82rem;
+      line-height:1.6;
+    }
+
+    .button-row{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      margin-top:14px;
+    }
+
+    button{
+      background:rgba(94,200,255,.08);
+      color:var(--text);
+      border:1px solid rgba(94,200,255,.20);
+      padding:10px 14px;
+      border-radius:12px;
+      cursor:pointer;
+      transition:.2s ease;
+    }
+
+    button:hover{
+      background:rgba(94,200,255,.14);
+      transform:translateY(-1px);
+    }
+
+    @media (max-width: 1300px){
+      .app{
+        grid-template-columns:260px 1fr 290px;
+      }
+      .bottom{
+        grid-template-columns:1fr 1fr;
+      }
+    }
+
+    @media (max-width: 1100px){
+      html,body{
+        overflow:auto;
+      }
+      .app{
+        height:auto;
+        min-height:100vh;
+        grid-template-columns:1fr;
+        grid-template-rows:auto auto auto auto auto;
+      }
+      .topbar,
+      .left,
+      .center,
+      .right,
+      .bottom{
+        grid-column:auto;
+        grid-row:auto;
+      }
+      .center{
+        grid-template-columns:1fr;
+      }
+      .bottom{
+        grid-template-columns:1fr;
+      }
+      .ring{
+        width:320px;
+        height:320px;
+      }
+      .main-photo{
+        width:240px;
+        height:320px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+
+    <div class="panel topbar">
+      <div class="brand">
+        <div class="arc"></div>
+        <div class="brand-text">
+          <h1>MAKAYLA // PERSONAL SYSTEM</h1>
+          <p>JARVIS-STYLE PROFILE INTERFACE</p>
+        </div>
+      </div>
+
+      <div class="top-right">
+        <div class="pill">STATUS: ONLINE</div>
+        <div class="pill">MODE: PERSONAL CORE</div>
+        <div class="time-box">
+          <div class="time" id="liveTime">00:00:00</div>
+          <div class="date" id="liveDate">Loading date...</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel left">
+      <div class="panel-title">Identity Summary</div>
+
+      <div class="stats-grid">
+        <div class="stat">
+          <div class="stat-label">Name</div>
+          <div class="stat-value">Makayla</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">Theme</div>
+          <div class="stat-value">Jarvis HUD</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">Focus</div>
+          <div class="stat-value">Tech + Design</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">Mode</div>
+          <div class="stat-value">Creative</div>
+        </div>
+      </div>
+
+      <div class="side-card panel mini-panel">
+        <div class="panel-title">About</div>
+        <div class="about-text">
+          I’m Makayla. I like building things that feel futuristic, personal, and different.
+          I’m into tech, visual design, creative projects, and turning ideas into something real.
+          This dashboard is my personal interface — styled like a system, but centered around me.
+        </div>
+
+        <div class="tag-row">
+          <div class="tag">Tech</div>
+          <div class="tag">Creative</div>
+          <div class="tag">Builder</div>
+          <div class="tag">Future Focused</div>
+        </div>
+      </div>
+
+      <div class="side-card panel mini-panel">
+        <div class="panel-title">System Levels</div>
+        <div class="bars">
+          <div class="bar">
+            <div class="bar-top"><span>Creativity</span><span>96%</span></div>
+            <div class="bar-line"><i style="width:96%"></i></div>
+          </div>
+          <div class="bar">
+            <div class="bar-top"><span>Vision</span><span>91%</span></div>
+            <div class="bar-line"><i style="width:91%"></i></div>
+          </div>
+          <div class="bar">
+            <div class="bar-top"><span>Drive</span><span>94%</span></div>
+            <div class="bar-line"><i style="width:94%"></i></div>
+          </div>
+          <div class="bar">
+            <div class="bar-top"><span>Style</span><span>89%</span></div>
+            <div class="bar-line"><i style="width:89%"></i></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel center">
+      <div class="main-stage">
+        <div class="stage-header">
+          <h2>Makayla</h2>
+          <p>Primary visual profile interface</p>
+        </div>
+
+        <div class="corner-label tl">Subject locked</div>
+        <div class="corner-label tr">Visual profile active</div>
+        <div class="corner-label bl">Core system online</div>
+
+        <div class="ring"></div>
+
+        <div class="main-photo-wrap">
+          <img id="mainDisplay" class="main-photo" src="images/main.jpg" alt="Makayla main photo">
+        </div>
+      </div>
+
+      <div style="display:flex; flex-direction:column; gap:16px;">
+        <div class="panel side-card">
+          <div class="panel-title">Photo Nodes</div>
+          <div class="photo-grid">
+            <div class="thumb" onclick="changePhoto('images/main.jpg')">
+              <img src="images/main.jpg" alt="Main photo">
+              <span>Main</span>
+            </div>
+            <div class="thumb" onclick="changePhoto('images/pic1.jpg')">
+              <img src="images/pic1.jpg" alt="Photo 1">
+              <span>Node 01</span>
+            </div>
+            <div class="thumb" onclick="changePhoto('images/pic2.jpg')">
+              <img src="images/pic2.jpg" alt="Photo 2">
+              <span>Node 02</span>
+            </div>
+            <div class="thumb" onclick="changePhoto('images/pic3.jpg')">
+              <img src="images/pic3.jpg" alt="Photo 3">
+              <span>Node 03</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel side-card">
+          <div class="panel-title">Interface Notes</div>
+          <div class="quote">
+            <span class="quote-mark">“</span>
+            Built to feel less like a normal webpage and more like a personal command center.
+            Visual. Structured. Futuristic. Real.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel right">
+      <div class="panel-title">System Feed</div>
+
+      <div class="side-card panel mini-panel">
+        <div class="panel-title">Live Status</div>
+        <div class="status-list">
+          <div class="status-item">
+            <span><span class="status-dot green"></span>Photo system</span>
+            <span>Active</span>
+          </div>
+          <div class="status-item">
+            <span><span class="status-dot blue"></span>Dashboard</span>
+            <span>Stable</span>
+          </div>
+          <div class="status-item">
+            <span><span class="status-dot green"></span>Visual core</span>
+            <span>Connected</span>
+          </div>
+          <div class="status-item">
+            <span><span class="status-dot pink"></span>Sleep mode</span>
+            <span>Disabled</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="side-card panel mini-panel">
+        <div class="panel-title">Current Focus</div>
+        <div class="about-text">
+          Designing, building, testing visuals, learning systems, and creating projects that stand out.
+        </div>
+        <div class="ticker">
+          <span>MAKAYLA SYSTEM FEED // FUTURE BUILDER // VISUAL THINKER // CREATIVE TECH // PERSONAL INTERFACE ONLINE //</span>
+        </div>
+      </div>
+
+      <div class="side-card panel mini-panel">
+        <div class="panel-title">Photo Expansion</div>
+        <div class="photo-grid" style="grid-template-columns:1fr 1fr;">
+          <div class="thumb" onclick="changePhoto('images/pic4.jpg')">
+            <img src="images/pic4.jpg" alt="Photo 4">
+            <span>Node 04</span>
+          </div>
+          <div class="thumb" onclick="changePhoto('images/pic2.jpg')">
+            <img src="images/pic2.jpg" alt="Photo duplicate">
+            <span>Node Alt</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel bottom">
+      <div class="panel mini-panel footer-box">
+        <div>
+          <div class="panel-title">Mission Statement</div>
+          <div class="footer-big">Build a life that looks like the future.</div>
+        </div>
+        <div class="small">
+          This interface can be expanded later with music, animated statistics, weather, profile popups, camera input, or gesture controls.
+        </div>
+      </div>
+
+      <div class="panel mini-panel">
+        <div class="panel-title">Profile Code</div>
+        <div class="small">
+          Personal visual dashboard built in pure HTML, CSS, and JavaScript for VS Code testing.
+        </div>
+      </div>
+
+      <div class="panel mini-panel">
+        <div class="panel-title">Activation</div>
+        <div class="small">
+          Click any photo node to swap the center image. The clock updates automatically in real time.
+        </div>
+      </div>
+
+      <div class="panel mini-panel">
+        <div class="panel-title">Controls</div>
+        <div class="button-row">
+          <button onclick="setAccent('blue')">Blue HUD</button>
+          <button onclick="setAccent('purple')">Purple HUD</button>
+          <button onclick="setAccent('red')">Red HUD</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    function updateClock() {
+      const now = new Date();
+
+      const time = now.toLocaleTimeString([], {
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit'
+      });
+
+      const date = now.toLocaleDateString([], {
+        weekday: 'long',
+        month: 'long',
+        day: 'numeric',
+        year: 'numeric'
+      });
+
+      document.getElementById('liveTime').textContent = time;
+      document.getElementById('liveDate').textContent = date;
+    }
+
+    updateClock();
+    setInterval(updateClock, 1000);
+
+    function changePhoto(src) {
+      document.getElementById('mainDisplay').src = src;
+    }
+
+    function setAccent(mode) {
+      const root = document.documentElement;
+
+      if (mode === 'blue') {
+        root.style.setProperty('--glow', '#5ec8ff');
+        root.style.setProperty('--accent', '#74d8ff');
+        root.style.setProperty('--accent2', '#9b7cff');
+        root.style.setProperty('--line', 'rgba(85,180,255,.28)');
+      }
+
+      if (mode === 'purple') {
+        root.style.setProperty('--glow', '#b784ff');
+        root.style.setProperty('--accent', '#c09cff');
+        root.style.setProperty('--accent2', '#67e8f9');
+        root.style.setProperty('--line', 'rgba(183,132,255,.28)');
+      }
+
+      if (mode === 'red') {
+        root.style.setProperty('--glow', '#ff6b88');
+        root.style.setProperty('--accent', '#ff8fa3');
+        root.style.setProperty('--accent2', '#ffd166');
+        root.style.setProperty('--line', 'rgba(255,107,136,.28)');
+      }
+    }
+  </script>
+</body>
+</html>

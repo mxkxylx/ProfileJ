@@ -1,0 +1,45 @@
+body {
+
+    margin: 0;
+    font-family: Arial;
+    background: black;
+    color: white;
+    text-align: center;
+
+}
+
+.hero {
+
+    background: purple;
+    padding: 40px;
+
+}
+
+.about {
+
+    padding: 40px;
+
+}
+
+.me {
+
+    width: 250px;
+    border-radius: 20px;
+    margin: 20px;
+
+}
+
+.gallery img {
+
+    width: 200px;
+    margin: 10px;
+    border-radius: 15px;
+
+}
+
+footer {
+
+    background: purple;
+    padding: 20px;
+
+}
